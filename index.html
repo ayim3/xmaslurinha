@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para Laura ❤</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #1e1e1e;
+  color: #d4d4d4;
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+  padding: 20px;
+  overflow-x: hidden;
+}
+
+.vscode-header {
+  background: #323233;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px 8px 0 0;
+  margin-bottom: 0;
+}
+
+.tab {
+  background: #1e1e1e;
+  padding: 8px 16px;
+  border-radius: 4px 4px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.file-icon {
+  color: #e06c75;
+}
+
+.close-btn {
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+.editor {
+  background: #1e1e1e;
+  border: 1px solid #323233;
+  border-radius: 0 0 8px 8px;
+  padding: 20px;
+  max-width: 900px;
+  margin: 0 auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  position: relative;
+}
+
+.line-numbers {
+  position: absolute;
+  left: 0;
+  top: 20px;
+  padding: 0 10px;
+  color: #858585;
+  font-size: 14px;
+  line-height: 1.8;
+  text-align: right;
+  user-select: none;
+  border-right: 1px solid #323233;
+}
+
+.code-content {
+  margin-left: 50px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: 18px;
+  background: #ffffff;
+  margin-left: 1px;
+  animation: blink 0.8s infinite;
+  vertical-align: text-bottom;
+}
+
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* Syntax highlighting */
+.comment { color: #6a9955; font-style: italic; }
+.keyword { color: #569cd6; }
+.string { color: #ce9178; }
+.function { color: #dcdcaa; }
+.variable { color: #9cdcfe; }
+.number { color: #b5cea8; }
+.operator { color: #d4d4d4; }
+.heart { color: #ff6b9d; }
+.emoji { font-style: normal; }
+
+.start-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.5s;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.start-box {
+  text-align: center;
+  padding: 60px 40px;
+  background: #1e1e1e;
+  border: 1px solid #323233;
+  border-radius: 12px;
+  max-width: 500px;
+}
+
+.start-box h1 {
+  font-size: 32px;
+  margin-bottom: 16px;
+  color: #ff6b9d;
+}
+
+.start-box p {
+  color: #858585;
+  margin-bottom: 32px;
+  font-size: 14px;
+}
+
+.start-btn {
+  background: #ff6b9d;
+  color: #ffffff;
+  border: none;
+  padding: 12px 32px;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 6px;
+  font-family: 'Consolas', monospace;
+  transition: all 0.3s;
+  font-weight: bold;
+}
+
+.start-btn:hover {
+  background: #ff8fb8;
+  transform: translateY(-2px);
+}
+
+.status-bar {
+  background: #007acc;
+  color: white;
+  padding: 4px 16px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 0;
+  border-radius: 0 0 8px 8px;
+}
+
+.typing-sound {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  font-size: 12px;
+  color: #858585;
+  opacity: 0;
+  animation: pulse 0.3s;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+@media (max-width: 768px) {
+  body { padding: 10px; }
+  .code-content { font-size: 12px; }
+  .line-numbers { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="start-overlay" id="startOverlay">
+  <div class="start-box">
+    <h1>💌 para_laura.txt</h1>
+    <p>// Ele está programando algo pra você...<br>// Quer ver?</p>
+    <button class="start-btn" id="startBtn">▶ Executar</button>
+  </div>
+</div>
+
+<div class="vscode-header">
+  <div class="tab">
+    <span class="file-icon">●</span>
+    <span>para_laura.txt</span>
+    <span class="close-btn">×</span>
+  </div>
+</div>
+
+<div class="editor">
+  <div class="line-numbers" id="lineNumbers">1</div>
+  <div class="code-content" id="codeContent"></div>
+</div>
+
+<div class="status-bar">
+  <span>● Laura</span>
+  <span>UTF-8</span>
+  <span>Plain Text</span>
+  <span>Ln <span id="lineCount">1</span></span>
+  <span style="margin-left: auto;">🎵 The Truth Untold</span>
+</div>
+
+<div class="typing-sound" id="typingSound">*digitando*</div>
+
+<audio id="music" loop>
+  <source src="the-truth-untold.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const code = `<span class="comment">// Arquivo: para_laura.txt</span>
+<span class="comment">// Data: 13.06.2025, 03:47 AM</span>
+<span class="comment">// Autor: Aquele bobo apaixonado</span>
+<span class="comment">// Destinatário: Laura ❤</span>
+
+<span class="comment">// Oi Laura... é meio tarde (ou cedo?) mas eu não consigo dormir</span>
+<span class="comment">// Fiquei aqui pensando e resolvi programar isso</span>
+<span class="comment">// Espero que você esteja sorrindo vendo eu digitar</span>
+
+<span class="keyword">const</span> <span class="variable">destinatario</span> = <span class="string">"Laura"</span>;
+<span class="keyword">const</span> <span class="variable">remetente</span> = <span class="string">"Aquele que te ama"</span>;
+<span class="keyword">const</span> <span class="variable">data_entrega</span> = <span class="string">"25.12.2025"</span>;
+
+<span class="comment">// Ok, aqui vai...</span>
+
+<span class="keyword">function</span> <span class="function">mensagemParaLaura</span>() {
+  
+  <span class="comment">// Não sei nem como começar</span>
+  <span class="comment">// Vou só... escrever o que tô sentindo</span>
+  
+  <span class="keyword">print</span>(<span class="string">"Oi, Laura. 💫"</span>);
+  <span class="keyword">print</span>(<span class="string">"Sou eu. Tô aqui programando às 3 da manhã pensando em você."</span>);
+  
+  <span class="comment">// Eu programei isso pra chegar no Natal</span>
+  <span class="comment">// Não sei se vai funcionar (sou melhor em te amar do que em programar)</span>
+  <span class="comment">// Não sei se a gente ainda tá junto</span>
+  <span class="comment">// Mas eu precisava deixar isso aqui</span>
+  
+  <span class="keyword">if</span> (<span class="variable">ainda_estamos_juntos</span>) {
+    <span class="keyword">print</span>(<span class="string">"Obrigado por continuar comigo ❤"</span>);
+  } <span class="keyword">else</span> {
+    <span class="keyword">print</span>(<span class="string">"Espero que você esteja feliz, mesmo sem mim"</span>);
+  }
+  
+  <span class="comment">// Ok, lá vai...</span>
+  
+  <span class="keyword">let</span> <span class="variable">sentimento</span> = <span class="string">"Eu te amo, Laura."</span>;
+  <span class="keyword">print</span>(<span class="variable">sentimento</span>);
+  
+  <span class="comment">// Sempre amei</span>
+  <span class="comment">// Desde o primeiro dia que te vi</span>
+  <span class="comment">// E vou continuar amando não importa o que aconteça</span>
+  
+  <span class="keyword">while</span> (<span class="variable">true</span>) {
+    <span class="keyword">print</span>(<span class="string">"Te amo"</span>); <span class="comment">// loop infinito mesmo</span>
+  }
+  
+  <span class="comment">// (ok, tô viajando já, mas é verdade)</span>
+  
+  <span class="comment">// ────────────────────────────────</span>
+  
+  <span class="comment">// Sabe o que eu mais gosto?</span>
+  <span class="keyword">const</span> <span class="variable">coisas_que_amo_em_voce</span> = [
+    <span class="string">"Seu jeito único de ser"</span>,
+    <span class="string">"Sua risada (principalmente quando consigo fazer você rir)"</span>,
+    <span class="string">"Sua voz (que acalma tudo em mim)"</span>,
+    <span class="string">"Seus olhos (eu REALMENTE amo seus olhos, Laura)"</span>,
+    <span class="string">"Como você é forte mesmo quando acha que não é"</span>,
+    <span class="string">"Como você me faz querer ser melhor"</span>,
+    <span class="comment">// ... a lista é infinita, não cabe nesse arquivo</span>
+  ];
+  
+  <span class="comment">// Eu sempre tive medo de te perder</span>
+  <span class="comment">// Por isso eu tento tanto</span>
+  <span class="comment">// Tento te fazer feliz</span>
+  <span class="comment">// Quando você sorri por minha causa, meu dia fica completo</span>
+  
+  <span class="keyword">if</span> (<span class="variable">laura_sorrindo</span>) {
+    <span class="variable">minha_felicidade</span> = <span class="number">100</span>;
+  }
+  
+  <span class="comment">// ────────────────────────────────</span>
+  
+  <span class="comment">// Se você tá lendo isso no dia 25 de dezembro...</span>
+  <span class="comment">// Eu programei isso 6 meses antes</span>
+  <span class="comment">// Tô aqui no passado, escrevendo pro seu presente</span>
+  <span class="comment">// (Viagem no tempo existe, olha aí a prova)</span>
+  
+  <span class="keyword">print</span>(<span class="string">"Do meu passado pro seu presente:"</span>);
+  <span class="keyword">print</span>(<span class="string">"Espero que a gente esteja junto quando você ler isso."</span>);
+  <span class="keyword">print</span>(<span class="string">"Espero estar te fazendo feliz."</span>);
+  
+  <span class="comment">// Mas se não estiver...</span>
+  <span class="keyword">if</span> (!<span class="variable">estamos_juntos</span>) {
+    <span class="keyword">print</span>(<span class="string">"Me perdoa pelo eu do futuro se ele errou"</span>);
+    <span class="keyword">print</span>(<span class="string">"Eu te desejo TODA a felicidade do mundo"</span>);
+    <span class="keyword">print</span>(<span class="string">"De verdade mesmo"</span>);
+    <span class="keyword">print</span>(<span class="string">"Você merece alguém incrível"</span>);
+    <span class="keyword">print</span>(<span class="string">"(Queria ter sido eu)"</span>);
+  }
+  
+  <span class="comment">// Independente de tudo...</span>
+  <span class="comment">// Esse sentimento aqui não muda</span>
+  <span class="comment">// Ele tá gravado nesse código</span>
+  <span class="comment">// Verdadeiro como era em junho de 2025</span>
+  
+  <span class="comment">// ────────────────────────────────</span>
+  
+  <span class="keyword">print</span>(<span class="string">"Um beijo demorado 💋"</span>);
+  <span class="keyword">print</span>(<span class="string">"Um abraço apertado 🤗"</span>);
+  <span class="keyword">print</span>(<span class="string">"Do eu do passado"</span>);
+  <span class="keyword">print</span>(<span class="string">"Que te ama muito"</span>);
+  
+  <span class="keyword">return</span> <span class="string">"Te amo, Laura ❤"</span>;
+}
+
+<span class="comment">// P.S.: Tô ouvindo "The Truth Untold" enquanto escrevo isso</span>
+<span class="comment">// É sobre alguém que tinha medo de não ser suficiente</span>
+<span class="comment">// Mas amava mesmo assim</span>
+<span class="comment">// Me identifiquei demais</span>
+
+<span class="comment">// P.P.S.: Tá vendo? Eu tô aqui programando pra você</span>
+<span class="comment">// No meio da madrugada</span>
+<span class="comment">// Porque você não sai da minha cabeça</span>
+<span class="comment">// E eu queria que você soubesse disso</span>
+<span class="comment">// Mesmo daqui a 6 meses</span>
+
+<span class="comment">// P.P.P.S.: Feliz Natal, Laura 🎄✨</span>
+
+<span class="comment">// ────────────────────────────────</span>
+<span class="comment">// Arquivo salvo em: 13.06.2025 às 04:13 AM</span>
+<span class="comment">// Será entregue em: 25.12.2025</span>
+<span class="comment">// Compilado com: Amor infinito ❤</span>
+<span class="comment">// ────────────────────────────────</span>
+
+<span class="comment">// (ok, acho que vou conseguir dormir agora)</span>
+<span class="comment">// (te amo)</span>
+<span class="comment">// (muito)</span>`;
+
+let i = 0;
+const speed = 25;
+const codeDiv = document.getElementById('codeContent');
+const lineNumbersDiv = document.getElementById('lineNumbers');
+const lineCountSpan = document.getElementById('lineCount');
+const startOverlay = document.getElementById('startOverlay');
+const startBtn = document.getElementById('startBtn');
+const music = document.getElementById('music');
+const typingSound = document.getElementById('typingSound');
+
+let lineCount = 1;
+
+startBtn.onclick = () => {
+  startOverlay.style.animation = 'fadeIn 0.5s reverse forwards';
+  setTimeout(() => {
+    startOverlay.remove();
+    music.volume = 0.25;
+    music.play().catch(e => console.log('Autoplay bloqueado'));
+    typeWriter();
+  }, 500);
+};
+
+function typeWriter() {
+  if (i < code.length) {
+    // Pegar o próximo caractere
+    let char = code.charAt(i);
+    
+    // Se for início de tag HTML, pegar a tag completa
+    if (char === '<') {
+      let tag = '<';
+      i++;
+      while (i < code.length && code.charAt(i) !== '>') {
+        tag += code.charAt(i);
+        i++;
+      }
+      tag += '>';
+      i++;
+      codeDiv.innerHTML += tag;
+    } else {
+      codeDiv.innerHTML += char;
+      i++;
+    }
+    
+    // Atualizar números de linha
+    const currentLines = (codeDiv.textContent.match(/\n/g) || []).length + 1;
+    if (currentLines > lineCount) {
+      lineCount = currentLines;
+      let lineNumbersHTML = '';
+      for (let j = 1; j <= lineCount; j++) {
+        lineNumbersHTML += j + '\n';
+      }
+      lineNumbersDiv.innerHTML = lineNumbersHTML;
+      lineCountSpan.textContent = lineCount;
+    }
+    
+    // Mostrar indicador de digitação
+    if (Math.random() > 0.8) {
+      typingSound.style.opacity = '1';
+      setTimeout(() => {
+        typingSound.style.opacity = '0';
+      }, 200);
+    }
+    
+    // Scroll suave
+    window.scrollTo({
+      top: document.body.scrollHeight,
+      behavior: 'smooth'
+    });
+    
+    // Velocidade variável
+    let currentSpeed = speed;
+    const lastChar = codeDiv.textContent.slice(-1);
+    
+    if (lastChar === '\n') {
+      currentSpeed = speed * 2;
+    } else if (lastChar === ';' || lastChar === ',' || lastChar === ')' || lastChar === '}') {
+      currentSpeed = speed * 1.5;
+    }
+    
+    setTimeout(typeWriter, currentSpeed);
+  }
+}
+</script>
+
+</body>
+</html>
